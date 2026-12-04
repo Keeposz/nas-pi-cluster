@@ -119,7 +119,7 @@ spec:
 
       containers:
         - name: qbittorrent
-          image: lscr.io/linuxserver/qbittorrent:14.3.9
+          image: lscr.io/linuxserver/qbittorrent:5.3.1
           env:
             - name: PUID
               value: "1000"

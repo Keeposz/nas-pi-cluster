@@ -34,9 +34,9 @@
       "groupName": "{{{replace '^deployments/[^/]+/([^/]+)/.*$' '$1' packageFile}}}"
     },
     {
-      "description": "linuxserver qbittorrent still has old ubuntu style tags like 20.04.1 that look newer than 5.x, ignore them",
+      "description": "linuxserver qbittorrent has old tags that look newer than 5.x: 20.04.1 (ubuntu style) and 14.3.9 (qbittorrent 4.3.9 with libtorrent v1, which renovate picked on 2026-11-14 and which cannot listen on gluetun's tun0), ignore them",
       "matchDepNames": ["lscr.io/linuxserver/qbittorrent"],
-      "allowedVersions": "<20"
+      "allowedVersions": "<10"
     },
     {
       "description": "hold gluetun on 3.40: 3.41.3 gives each nordvpn server ~6s in its startup check and never got a tunnel up, 3.40 waits 60s per server and connects (2026-11-14), retry later",
