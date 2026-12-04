@@ -55,6 +55,10 @@ spec:
             TZ: "Europe/Brussels"
             HOSTNAME: "NAS-Pi"
             ALLOWED_NETWORKS: "192.168.0.0/16,10.0.0.0/8"
+            # Becomes customConnections, re-applied on every container start.
+            # The chart default "<ingress.url>:443" points at a cluster ip that only
+            # works over tailscale, so the LG TV could not reach Plex directly.
+            ADVERTISE_IP: "http://192.168.0.50:32400,https://plex.home.keeposz.dev:443"
             # Pin Plex to "stable" update channel: image tag in git is the
             # source of truth for upgrades, not Plex's in-app updater.
             PLEX_UPDATE_CHANNEL: "5"
