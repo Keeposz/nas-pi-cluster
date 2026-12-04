@@ -45,7 +45,9 @@ spec:
                 cpu: "500m"
               limits:
                 memory: "1536Mi"
-                cpu: "1500m"
+                # 1500m throttled a single 720p transcode (it needs ~1.5 cores).
+                # 3 leaves one of the Pi's 4 cores for k3s and the other apps.
+                cpu: "3"
 
           extraEnv:
             PLEX_UID: "1000"
