@@ -51,6 +51,13 @@ spec:
               value: "Germany"
             - name: SERVER_CATEGORIES
               value: "P2P"
+            # gluetun v3.40.4 ships a NordVPN server list from March 2024. Only
+            # 8 of its 190 German P2P WireGuard servers still exist with the
+            # same IP, so a random pick usually times out and the pod never
+            # starts. Pin to those 8 (checked against api.nordvpn.com on
+            # 2026-12-04). Revisit when upgrading gluetun.
+            - name: SERVER_HOSTNAMES
+              value: "de1101.nordvpn.com,de1102.nordvpn.com,de1103.nordvpn.com,de1104.nordvpn.com,de1105.nordvpn.com,de1106.nordvpn.com,de1107.nordvpn.com,de1108.nordvpn.com"
             - name: TZ
               value: "Europe/Brussels"
             # Allow cluster traffic to reach qBittorrent WebUI through Gluetun's firewall.
