@@ -93,12 +93,31 @@ spec:
             - name: series
               hostPath:
                 path: /srv/dev-disk-by-uuid-db0fba78-7fcc-48a0-8554-9f4d3f445363/NAS-PI/PLEX/SERIES
+            # The chart hardcodes /transcode as an emptyDir, and emptyDirs live in
+            # /var/lib/kubelet on the SD card. Transcode on the NVMe instead.
+            # Plex setting "Transcoder temporary directory" must be /transcode-nvme
+            # (Settings > Transcoder, set once in the web UI).
+            - name: transcode-nvme
+              hostPath:
+                path: /srv/dev-disk-by-uuid-db0fba78-7fcc-48a0-8554-9f4d3f445363/NAS-PI/PLEX-TRANSCODE
+                type: DirectoryOrCreate
 
           extraVolumeMounts:
             - name: films
               mountPath: /data/films
             - name: series
               mountPath: /data/series
+            - name: transcode-nvme
+              mountPath: /transcode-nvme
+
+          # DirectoryOrCreate makes the dir root-owned; Plex runs as PLEX_UID/PLEX_GID.
+          extraInitContainers:
+            - name: chown-transcode-nvme
+              image: busybox:1.37
+              command: ["chown", "1000:100", "/transcode-nvme"]
+              volumeMounts:
+                - name: transcode-nvme
+                  mountPath: /transcode-nvme
   destination:
     server: "https://kubernetes.default.svc"
     namespace: media
