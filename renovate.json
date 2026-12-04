@@ -34,6 +34,11 @@
       "groupName": "{{{replace '^deployments/[^/]+/([^/]+)/.*$' '$1' packageFile}}}"
     },
     {
+      "description": "a pr with several updates is titled after its group only (renovate drops the version), so list every image and version in the title; 'Update qbittorrent' hid the bump to 14.3.9 on 2026-11-14",
+      "matchPackageNames": ["*"],
+      "commitMessageSuffix": "{{#if isGroup}}({{#each upgrades}}{{{replace '^.*/' '' depName}}} {{{currentValue}}} → {{{newValue}}}{{#unless @last}}, {{/unless}}{{/each}}){{/if}}"
+    },
+    {
       "description": "linuxserver qbittorrent has old tags that look newer than 5.x: 20.04.1 (ubuntu style) and 14.3.9 (qbittorrent 4.3.9 with libtorrent v1, which renovate picked on 2026-11-14 and which cannot listen on gluetun's tun0), ignore them",
       "matchDepNames": ["lscr.io/linuxserver/qbittorrent"],
       "allowedVersions": "<10"
