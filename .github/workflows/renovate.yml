@@ -27,7 +27,7 @@ jobs:
         uses: renovatebot/github-action@6ade2f452bcca36cb9f578a9ca21cb1f16894fa5 # v48.0.1
         with:
           token: ${{ secrets.RENOVATE_TOKEN }}
-          renovate-image: renovate/renovate:45.12.1@sha256:2b85a6298319d2e1261293e00cec9009cbf47915f69828219e7c87c1b861f8ce
+          renovate-image: renovate/renovate:45.15.3@sha256:f4c70585410bf5dde200c00985dd518991257dad21d55e455e071269a0fbe726
         env:
           RENOVATE_REPOSITORIES: ${{ github.repository }}
           RENOVATE_GIT_AUTHOR: "Keeposz <205087396+Keeposz@users.noreply.github.com>"
