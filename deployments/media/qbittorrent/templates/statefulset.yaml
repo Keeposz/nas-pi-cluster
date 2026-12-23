@@ -38,26 +38,28 @@ spec:
               add:
                 - NET_ADMIN
           env:
+            # NordVPN gave every server its own WireGuard key, but gluetun's built-in
+            # server list (2024, also in 3.41) still has the old shared key, so the
+            # handshake fails. Pin one server with its key from api.nordvpn.com:
+            # de1104.nordvpn.com, Germany P2P, checked 2026-12-23. Go back to the
+            # nordvpn provider once a gluetun release ships the per-server keys.
             - name: VPN_SERVICE_PROVIDER
-              value: "nordvpn"
+              value: "custom"
             - name: VPN_TYPE
               value: "wireguard"
+            - name: WIREGUARD_ENDPOINT_IP
+              value: "5.253.115.38"
+            - name: WIREGUARD_ENDPOINT_PORT
+              value: "51820"
+            - name: WIREGUARD_PUBLIC_KEY
+              value: "a/hHaoPigIWxruyyzS50zV6wiFg8tqppbHnpxralpSU="
+            - name: WIREGUARD_ADDRESSES
+              value: "10.5.0.2/32"   # nordvpn's fixed client address, gluetun's nordvpn default
             - name: WIREGUARD_PRIVATE_KEY
               valueFrom:
                 secretKeyRef:
                   name: gluetun-wg
                   key: WIREGUARD_PRIVATE_KEY
-            - name: SERVER_COUNTRIES
-              value: "Germany"
-            - name: SERVER_CATEGORIES
-              value: "P2P"
-            # gluetun v3.40.4 ships a NordVPN server list from March 2024. Only
-            # 8 of its 190 German P2P WireGuard servers still exist with the
-            # same IP, so a random pick usually times out and the pod never
-            # starts. Pin to those 8 (checked against api.nordvpn.com on
-            # 2026-12-04). Revisit when upgrading gluetun.
-            - name: SERVER_HOSTNAMES
-              value: "de1101.nordvpn.com,de1102.nordvpn.com,de1103.nordvpn.com,de1104.nordvpn.com,de1105.nordvpn.com,de1106.nordvpn.com,de1107.nordvpn.com,de1108.nordvpn.com"
             - name: TZ
               value: "Europe/Brussels"
             # Allow cluster traffic to reach qBittorrent WebUI through Gluetun's firewall.
