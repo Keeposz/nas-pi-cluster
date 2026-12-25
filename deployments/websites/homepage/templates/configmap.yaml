@@ -7,7 +7,7 @@ metadata:
 data:
   settings.yaml: |
     title: Homelab
-    favicon: https://cdn.simpleicons.org/raspberrypi/c51a4a
+    favicon: https://cdn.simpleicons.org/raspberrypi/a78bfa
     theme: dark
     color: zinc
     headerStyle: clean
