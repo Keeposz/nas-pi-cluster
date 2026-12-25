@@ -23,7 +23,7 @@ data:
         header: false
       Tools:
         style: row
-        columns: 3
+        columns: 4
         header: false
 
   services.yaml: |
@@ -104,6 +104,11 @@ data:
             description: Recept app
             icon: mdi-silverware-fork-knife
             siteMonitor: https://recepten.home.keeposz.dev
+        - Garmin:
+            href: https://garmin.home.keeposz.dev
+            description: Health & training dashboard
+            icon: garmin-connect.png
+            siteMonitor: https://garmin.home.keeposz.dev
         - ArgoCD:
             href: https://argocd.home.keeposz.dev
             description: GitOps deployments
