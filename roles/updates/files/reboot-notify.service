@@ -1,0 +1,14 @@
+[Unit]
+Description=Telegram message when the pi needs a reboot
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/run/reboot-required
+StartLimitIntervalSec=1d
+StartLimitBurst=20
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/reboot-notify.env
+ExecStart=/usr/local/bin/reboot-notify
+Restart=on-failure
+RestartSec=10min

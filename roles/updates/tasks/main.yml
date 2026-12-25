@@ -1,0 +1,48 @@
+---
+- name: Install unattended-upgrades
+  apt:
+    name: unattended-upgrades
+
+- name: Let unattended-upgrades install debian and raspberry pi updates
+  copy:
+    src: 99nas-pi-unattended-upgrades
+    dest: /etc/apt/apt.conf.d/99nas-pi-unattended-upgrades
+    mode: '0644'
+
+- name: Check for the Telegram credentials on the pi
+  stat:
+    path: /etc/reboot-notify.env
+  register: telegram_env
+
+- name: Require the Telegram credentials on the first run
+  assert:
+    that: telegram_env.stat.exists or (telegram_bot_token != "" and telegram_chat_id != "")
+    fail_msg: "export TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID before running the playbook"
+
+- name: Write the Telegram credentials
+  copy:
+    content: |
+      TELEGRAM_BOT_TOKEN={{ telegram_bot_token }}
+      TELEGRAM_CHAT_ID={{ telegram_chat_id }}
+    dest: /etc/reboot-notify.env
+    mode: '0600'
+  when: telegram_bot_token != "" and telegram_chat_id != ""
+  no_log: true
+
+- name: Install the reboot notifier
+  copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { src: reboot-notify, dest: /usr/local/bin/reboot-notify, mode: '0755' }
+    - { src: reboot-notify.service, dest: /etc/systemd/system/reboot-notify.service, mode: '0644' }
+    - { src: reboot-notify.timer, dest: /etc/systemd/system/reboot-notify.timer, mode: '0644' }
+
+- name: Start the weekly reboot check
+  systemd:
+    name: reboot-notify.timer
+    daemon_reload: true
+    enabled: true
+    state: started
+  when: not ansible_check_mode

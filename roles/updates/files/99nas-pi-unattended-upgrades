@@ -1,0 +1,11 @@
+// 99 so it loads after the openmediavault files, the origins below add to its security-only list
+// openssl, pam and the kernel come from raspberry pi, not from debian security
+// openmediavault, docker, nordvpn, nodejs and plex are left out on purpose, upgrade those by hand
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+Unattended-Upgrade::Automatic-Reboot "false";
+Unattended-Upgrade::Origins-Pattern {
+  "origin=Debian,codename=${distro_codename},label=Debian";
+  "origin=Debian,codename=${distro_codename}-updates,label=Debian";
+  "origin=Raspberry Pi Foundation,codename=${distro_codename},label=Raspberry Pi Foundation";
+};

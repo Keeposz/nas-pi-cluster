@@ -5,3 +5,4 @@
   roles:
     - k3s
     - tailscale
+    - updates
