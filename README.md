@@ -16,6 +16,7 @@ A single-node K3s homelab on a Raspberry Pi, managed via GitOps with ArgoCD. App
 | **Tailscale subnet router** | VPN access to cluster services |
 | **Plex** | Media server |
 | **Recepten** | Custom recipe app |
+| **Garmin** | My own health and running dashboard |
 
 ## Architecture
 
