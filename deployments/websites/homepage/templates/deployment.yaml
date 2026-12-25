@@ -92,6 +92,10 @@ spec:
               mountPath: /app/public/icons/garmin.svg
               subPath: garmin.svg
               readOnly: true
+            - name: config-src
+              mountPath: /app/public/fonts/oxanium.woff2
+              subPath: oxanium.woff2
+              readOnly: true
       volumes:
         - name: config-src
           configMap:

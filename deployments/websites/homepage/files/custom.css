@@ -1,5 +1,10 @@
+@font-face {
+  font-family: Oxanium;
+  src: url("/fonts/oxanium.woff2");
+}
+
 :root {
-  --accent: #5b9dff;
+  --accent: #a78bfa;
   --ok: #34d399;
   --down: #fb7185;
   --line: rgb(255 255 255 / 8%);
@@ -8,7 +13,7 @@
 }
 
 #page_wrapper {
-  background: radial-gradient(60rem 26rem at 15% -8rem, #16294a, transparent) #0b0c0f;
+  background: radial-gradient(60rem 26rem at 15% -8rem, #2a1c4d, transparent) #0b0c0f;
 }
 
 #information-widgets,
@@ -38,10 +43,18 @@
 .information-widget-datetime {
   grid-area: date;
   align-items: start;
+  min-width: 0;
+  white-space: nowrap;
 }
 
-.information-widget-datetime span {
-  font-size: 1rem;
+.information-widget-datetime span,
+.information-widget-openmeteo span,
+.service-group-name,
+#widgets-wrap::after {
+  font-family: Oxanium, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -50,34 +63,43 @@
 }
 
 .information-widget-datetime:has(+ .information-widget-datetime) span {
-  font-size: 3.5rem;
-  font-weight: 300;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  color: #fff;
+  font-size: 2.1rem;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: transparent;
+  background: linear-gradient(100deg, #fff, var(--accent) 75%) text;
+  filter: drop-shadow(0 0 0.6rem color-mix(in srgb, var(--accent) 50%, transparent));
 }
 
 .information-widget-openmeteo {
   grid-area: weather;
-  align-self: end;
+}
+
+.information-widget-openmeteo .primary-text {
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+.information-widget-openmeteo svg {
+  color: var(--accent);
+  filter: drop-shadow(0 0 0.6rem color-mix(in srgb, var(--accent) 50%, transparent));
 }
 
 #widgets-wrap::after {
   grid-area: status;
   justify-self: end;
-  font-size: 0.8rem;
-  color: var(--muted);
-  content: "Checking services";
+  content: "Checking sites";
 }
 
 body:has(.site-monitor-status):not(:has(.site-monitor-status > :not(.bg-emerald-500))) #widgets-wrap::after {
   color: var(--ok);
-  content: "All services reachable";
+  content: "All sites up";
 }
 
 body:has(.site-monitor-status .bg-rose-500) #widgets-wrap::after {
   color: var(--down);
-  content: "Not all services reachable";
+  content: "Not all sites up";
 }
 
 .information-widget-glances {
@@ -94,7 +116,7 @@ body:has(.site-monitor-status .bg-rose-500) #widgets-wrap::after {
   gap: 1px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--line);
 }
 
@@ -144,7 +166,7 @@ body:has(.site-monitor-status .bg-rose-500) #widgets-wrap::after {
 }
 
 .information-widget-search input {
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--card);
 }
 
@@ -162,42 +184,81 @@ body:has(.site-monitor-status .bg-rose-500) #widgets-wrap::after {
 }
 
 .service-group-name {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--muted);
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.service-group-name::before {
+  width: 1rem;
+  height: 2px;
+  background: var(--accent);
+  content: "";
 }
 
 .service-card {
   height: calc(100% - 0.5rem);
   padding: 0.6rem;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 6px;
   background: var(--card);
   box-shadow: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.service-card::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: solid var(--accent);
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 5px;
+  content: "";
 }
 
 .service-card:hover {
   border-color: var(--accent);
   background: rgb(255 255 255 / 5%);
+  box-shadow: 0 0 1.25rem color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .service-card:has(.bg-rose-500) {
   border-color: var(--down);
 }
 
+.service-name,
+.service-block,
+.information-widget-resource {
+  font-family: Oxanium, sans-serif;
+}
+
 .service-name {
   font-size: 0.95rem;
-  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
 }
 
 .service-description {
+  font-family: Manrope, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--muted);
 }
 
 .site-monitor-status .rounded-full {
   width: 0.4rem;
   height: 0.4rem;
+  box-shadow: 0 0 0.5rem currentcolor;
+}
+
+.site-monitor-status .bg-emerald-500 {
+  color: var(--ok);
+}
+
+.site-monitor-status .bg-rose-500 {
+  color: var(--down);
 }
 
 /* numbers start under the name of the app */
@@ -214,15 +275,13 @@ body:has(.site-monitor-status .bg-rose-500) #widgets-wrap::after {
 }
 
 .service-block-value {
-  font-size: 1.2rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
+  color: #fff;
 }
 
 .service-block-label {
-  font-size: 0.7rem;
-  font-weight: 400;
-  text-transform: none;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
   color: var(--muted);
 }
 
@@ -233,6 +292,11 @@ body:has(.site-monitor-status .bg-rose-500) #widgets-wrap::after {
 @media (width < 80rem) {
   .service-container {
     padding-left: 0.5rem;
+  }
+
+  .service-block-label {
+    font-size: 0.6rem;
+    letter-spacing: 0;
   }
 
   #widgets-wrap {
@@ -250,6 +314,15 @@ body:has(.site-monitor-status .bg-rose-500) #widgets-wrap::after {
 }
 
 @media (width < 40rem) {
+  #widgets-wrap {
+    column-gap: 0.5rem;
+  }
+
+  .information-widget-datetime span,
+  #widgets-wrap::after {
+    letter-spacing: 0.06em;
+  }
+
   .information-widget-glances > div {
     grid-template-columns: 1fr 1fr;
     grid-auto-flow: row;

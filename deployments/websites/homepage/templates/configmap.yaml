@@ -141,6 +141,8 @@ data:
         timezone: Europe/Brussels
         units: metric
         cache: 5
+        format:
+          maximumFractionDigits: 0
     - datetime:
         locale: en-GB
         format:
@@ -163,3 +165,5 @@ data:
 
   garmin.svg: |
 {{ .Files.Get "files/garmin.svg" | indent 4 }}
+binaryData:
+  oxanium.woff2: {{ .Files.Get "files/oxanium.woff2" | b64enc }}
