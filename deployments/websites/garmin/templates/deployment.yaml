@@ -21,7 +21,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: garmin
-          image: ghcr.io/keeposz/garmin-dashboard:3c1f2d130ba1693ad5e93cfcd2e3c6170c90229d
+          image: ghcr.io/keeposz/garmin-dashboard:8f78afe728151255d2a7671f4461a7f2ec0698d7
           ports:
             - containerPort: 8420
               name: http
