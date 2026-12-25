@@ -1,0 +1,25 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: garmin
+  namespace: garmin
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: garmin.home.keeposz.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: garmin
+                port:
+                  number: 8420
+  tls:
+    - hosts:
+        - garmin.home.keeposz.dev
+      secretName: garmin-tls
