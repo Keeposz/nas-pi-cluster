@@ -26,16 +26,8 @@
   },
   "packageRules": [
     {
-      "description": "Skip floating :latest tags (we want to stay on latest by restarting pods)",
-      "matchManagers": [
-        "kubernetes"
-      ],
-      "matchCurrentValue": "/^latest$/",
-      "enabled": false
-    },
-    {
-      "description": "the build of garmin-dashboard writes its own version here, and renovate can't read the private image",
-      "matchPackageNames": ["ghcr.io/keeposz/garmin-dashboard"],
+      "description": "the builds of garmin-dashboard and recepten write their own version here, and renovate can't read the private garmin image",
+      "matchPackageNames": ["ghcr.io/keeposz/garmin-dashboard", "ghcr.io/keeposz/recepten"],
       "enabled": false
     },
     {
