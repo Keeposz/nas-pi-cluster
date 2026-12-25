@@ -32,6 +32,8 @@ spec:
               value: "/key/api-key"
             - name: PASSWORD_FILE
               value: "/password/password"
+            - name: FOOD_URL
+              value: "http://recepten.recepten.svc.cluster.local:3000/api/logger"
           securityContext:
             runAsNonRoot: true
             readOnlyRootFilesystem: true
