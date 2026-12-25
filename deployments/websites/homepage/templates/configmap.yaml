@@ -99,13 +99,13 @@ data:
     - Apps:
         - Garmin:
             href: https://garmin.home.keeposz.dev
-            description: Health & training dashboard
+            description: Health & training
             icon: /icons/garmin.svg
             siteMonitor: https://garmin.home.keeposz.dev
         - Recepten:
             href: https://recepten.home.keeposz.dev
             description: Recept app
-            icon: mdi-silverware-fork-knife
+            icon: mdi-silverware-fork-knife-#f59e0b
             siteMonitor: https://recepten.home.keeposz.dev
         - Glances:
             href: https://glances.home.keeposz.dev
@@ -142,11 +142,15 @@ data:
         units: metric
         cache: 5
     - datetime:
-        text_size: xl
+        locale: en-GB
         format:
           timeStyle: short
-          dateStyle: medium
-          hourCycle: h23
+    - datetime:
+        locale: en-GB
+        format:
+          weekday: long
+          day: numeric
+          month: long
 
   bookmarks.yaml: |
     []
