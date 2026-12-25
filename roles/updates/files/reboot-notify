@@ -2,14 +2,31 @@
 # telegram message when an installed update needs a reboot, run by reboot-notify.timer
 set -euo pipefail
 
-packages=$(sort -u /var/run/reboot-required.pkgs 2>/dev/null | paste -sd, - || true)
-text="🔁 $(hostname) needs a reboot
-$(uptime -p), waiting for: ${packages:-unknown}
-run: sudo reboot"
+running=$(uname -r)
+newest=$(printf '%s\n' /boot/vmlinuz-*+"${running#*+}" | sort -V | tail -n 1)
+newest=${newest#/boot/vmlinuz-}
+# kernel packages are only listed when the kernel line below can't show them (same version, rebuilt)
+hide='^linux-image-'
+[[ "$newest" != "$running" ]] || hide='^$'
+packages=$(grep -v "$hide" /run/reboot-required.pkgs 2>/dev/null | sort -u | paste -sd, - | sed 's/,/, /g' || true)
+
+text="<b>🔁 Reboot required</b> · $(hostname)
+
+Updates are installed and take effect after a reboot.
+"
+[[ "$newest" == "$running" ]] || text+="
+• Kernel <code>${running%%+*}</code> → <code>${newest%%+*}</code>"
+[[ -z "$packages" ]] || text+="
+• Packages <code>${packages}</code>"
+text+="
+• Uptime $(uptime -p | sed 's/^up //')
+
+<pre>sudo reboot</pre>"
 
 # the url holds the token, so it goes in through stdin and not in the process list
 curl -sS --fail --retry 5 --retry-connrefused --max-time 30 -o /dev/null -K - \
   --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
   --data-urlencode "text=${text}" \
+  --data-urlencode "parse_mode=HTML" \
   <<<"url = \"https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage\""
 echo "reboot message sent"
