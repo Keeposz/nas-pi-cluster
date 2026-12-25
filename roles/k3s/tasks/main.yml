@@ -18,11 +18,13 @@
   failed_when: false
 
 # installs on a fresh pi, upgrades in place when k3s_version (bumped by renovate) differs
+# keep servicelb enabled: it gives traefik and plex their lan ip
 - name: Install or upgrade K3s
   shell: |
     curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="{{ k3s_version }}" sh -s - server \
       --write-kubeconfig-mode 644 \
-      --disable servicelb \
+      --tls-san {{ tailscale_ip }} \
+      --tls-san {{ ansible_host }} \
       --data-dir {{ k3s_data_dir }}
   when: k3s_version not in (k3s_installed.stdout | default(''))
   register: k3s_install
