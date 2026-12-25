@@ -1,5 +1,6 @@
 ---
 base_hostname: nas-pi
+tailscale_ip: 100.71.45.38
 nvme_mount: /srv/dev-disk-by-uuid-db0fba78-7fcc-48a0-8554-9f4d3f445363
 k3s_data_dir: "{{ nvme_mount }}/k3s-data"
 # renovate: datasource=github-releases depName=k3s-io/k3s
