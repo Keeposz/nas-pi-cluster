@@ -34,6 +34,11 @@
       "enabled": false
     },
     {
+      "description": "the build of garmin-dashboard writes its own version here, and renovate can't read the private image",
+      "matchPackageNames": ["ghcr.io/keeposz/garmin-dashboard"],
+      "enabled": false
+    },
+    {
       "description": "ghcr.io and lscr.io give no release dates, so look these up on docker hub (same digests), otherwise the 3 day wait can't work; the pi still pulls from the original registry",
       "matchPackageNames": [
         "lscr.io/linuxserver/**",
