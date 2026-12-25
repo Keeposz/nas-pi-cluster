@@ -17,7 +17,7 @@ spec:
           image:
             repository: plexinc/pms-docker
             # set here because the chart default lags behind plex releases
-            tag: "1.43.3.10896-cb3ebc72d@sha256:83a425ae9e133b1cb2cc3b809556e01c61cd8ff65c582e41b4374bc2210bac9e"
+            tag: "1.43.6.11212-fa660d0cd@sha256:78be67b5a53da4ca21c9c78614486b9e54a39715f2c4eb558b451c7ff49e02ff"
             pullPolicy: IfNotPresent
 
           service:
