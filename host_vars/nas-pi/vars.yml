@@ -5,6 +5,11 @@ nvme_mount: /srv/dev-disk-by-uuid-db0fba78-7fcc-48a0-8554-9f4d3f445363
 k3s_data_dir: "{{ nvme_mount }}/k3s-data"
 # renovate: datasource=github-releases depName=k3s-io/k3s
 k3s_version: v1.37.4+k3s1
+# looked up on docker hub for its release dates, apt misses a version now and then: the playbook then fails, wait for the next one
+# renovate: datasource=docker depName=tailscale/tailscale
+tailscale_version: v1.106.6
+telegram_bot_token: "{{ lookup('env', 'TELEGRAM_BOT_TOKEN') }}"
+telegram_chat_id: "{{ lookup('env', 'TELEGRAM_CHAT_ID') }}"
 media_path: "{{ nvme_mount }}/NAS-PI/PLEX"
 domain: keeposz.dev
 git_repo: git@github.com:Keeposz/nas-pi-cluster.git

@@ -57,7 +57,7 @@ Edit [inventory.yml](inventory.yml) with your Pi's IP and SSH user, and [host_va
 ansible-playbook site.yml
 ```
 
-This installs K3s with btrfs subvolume for `/var/lib/rancher/k3s`, configures kubeconfig for the user, and installs Tailscale.
+This installs K3s with btrfs subvolume for `/var/lib/rancher/k3s`, configures kubeconfig for the user, installs Tailscale, and sets up automatic updates. The first run needs the Telegram credentials, see [Updates on the Pi itself](#updates-on-the-pi-itself).
 
 ### 2. Copy kubeconfig locally
 
@@ -151,7 +151,7 @@ Renovate runs in **GitHub Actions** via [.github/workflows/renovate.yml](.github
 - Helm chart dependencies pinned in `Chart.yaml`
 - Container images in `deployments/**/templates/*.yaml` and `deployments/**/application.yaml` (skips `:latest`); Renovate also pins them to a digest, so a tag can't silently change
 - GitHub Actions in `.github/workflows/*.yml`
-- The K3s version in `host_vars/nas-pi/vars.yml` (one PR per minor, since Kubernetes can't skip minors). Merging only changes git: run `ansible-playbook site.yml` to upgrade the Pi.
+- The K3s and Tailscale versions in `host_vars/nas-pi/vars.yml` (K3s gets one PR per minor, since Kubernetes can't skip minors). Merging only changes git: run `ansible-playbook site.yml` to upgrade the Pi.
 
 Config lives in [renovate.json](renovate.json). Each app gets one PR with all its chart and image bumps (major, minor and patch together, straight to the latest version), named after its folder in `deployments/`. GitHub Actions bumps share one PR. Nothing merges automatically and there are no PR limits. New releases wait 3 days before they get a PR, so broken or hijacked releases are usually fixed or pulled by then. Images from ghcr.io and lscr.io have no release dates, so `renovate.json` lists which ones to look up on Docker Hub. Add a new ghcr.io image to that list, or it never gets a PR. The seerr chart isn't on Docker Hub and gets no delay. Merge a PR → ArgoCD deploys.
 
@@ -161,6 +161,18 @@ Telegram notifications fire on:
 - 🔀 PR opened / closed / merged
 - 📋 Issue opened (e.g. Dependency Dashboard creation)
 - 🔥 GitHub workflow failure
+
+### Updates on the Pi itself
+
+`unattended-upgrades` installs Debian and Raspberry Pi packages (kernel included) every day, set up by [roles/updates](roles/updates). It never reboots: every Saturday at 10:00 a Telegram message says so when a reboot is needed. OpenMediaVault, Docker, NordVPN, Node.js and the Plex package are left out, upgrade those by hand by package name.
+
+The first run needs the Telegram credentials, after that they stay on the Pi in `/etc/reboot-notify.env`:
+
+```zsh
+read -rs "TELEGRAM_BOT_TOKEN?bot token: " && export TELEGRAM_BOT_TOKEN
+read -r "TELEGRAM_CHAT_ID?chat id: " && export TELEGRAM_CHAT_ID
+ansible-playbook site.yml
+```
 
 ### Required GitHub secrets
 
@@ -192,7 +204,8 @@ The PAT expires; when Renovate runs start failing with 401, create a new one and
 ├── site.yml                  # Ansible playbook entry point
 ├── roles/
 │   ├── k3s/                  # K3s installation
-│   └── tailscale/            # Tailscale installation
+│   ├── tailscale/            # Tailscale installation
+│   └── updates/              # Automatic apt updates + reboot message
 ├── deployments/              # All ArgoCD-managed apps
 │   └── application.yaml      # Root app-of-apps
 ├── renovate.json             # Renovate config

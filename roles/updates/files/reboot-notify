@@ -1,0 +1,15 @@
+#!/bin/bash
+# telegram message when an installed update needs a reboot, run by reboot-notify.timer
+set -euo pipefail
+
+packages=$(sort -u /var/run/reboot-required.pkgs 2>/dev/null | paste -sd, - || true)
+text="🔁 $(hostname) needs a reboot
+$(uptime -p), waiting for: ${packages:-unknown}
+run: sudo reboot"
+
+# the url holds the token, so it goes in through stdin and not in the process list
+curl -sS --fail --retry 5 --retry-connrefused --max-time 30 -o /dev/null -K - \
+  --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+  --data-urlencode "text=${text}" \
+  <<<"url = \"https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage\""
+echo "reboot message sent"
