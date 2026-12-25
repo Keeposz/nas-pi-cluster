@@ -2,7 +2,9 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    ":dependencyDashboard"
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests",
+    "abandonments:recommended"
   ],
   "timezone": "Europe/Brussels",
   "labels": [
@@ -12,12 +14,15 @@
   "prConcurrentLimit": 0,
   "separateMajorMinor": false,
   "minimumReleaseAge": "3 days",
-  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "minimumReleaseAgeBehaviour": "timestamp-required",
   "statusCheckNames": {
     "minimumReleaseAge": null
   },
   "kubernetes": {
     "managerFilePatterns": ["/^deployments/.+/templates/.+\\.ya?ml$/"]
+  },
+  "helm-values": {
+    "managerFilePatterns": ["/^deployments/.+/application\\.ya?ml$/"]
   },
   "packageRules": [
     {
@@ -29,9 +34,30 @@
       "enabled": false
     },
     {
-      "description": "one pr per app with all its chart and image bumps (majors included), named after the app folder",
+      "description": "ghcr.io and lscr.io give no release dates, so look these up on docker hub (same digests), otherwise the 3 day wait can't work; the pi still pulls from the original registry",
+      "matchPackageNames": [
+        "lscr.io/linuxserver/**",
+        "ghcr.io/tailscale/tailscale",
+        "ghcr.io/flaresolverr/flaresolverr",
+        "ghcr.io/gethomepage/homepage"
+      ],
+      "overridePackageName": "{{{replace '^(lscr|ghcr)\\.io/' '' packageName}}}"
+    },
+    {
+      "description": "the seerr chart is only on ghcr.io (no release dates), so skip the 3 day wait or it never gets a pr",
+      "matchPackageNames": ["ghcr.io/seerr-team/**"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "plex tags look like 1.43.3.10896-cb3ebc72d: the hash differs per release, arch tags get an extra suffix",
+      "matchPackageNames": ["plexinc/pms-docker"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-[0-9a-f]{9}$"
+    },
+    {
+      "description": "one pr per app with all its chart and image bumps (majors included), named after the app folder; groupSlug too, or the digest pins of all apps end up in one pr",
       "matchFileNames": ["deployments/**"],
-      "groupName": "{{{replace '^deployments/[^/]+/([^/]+)/.*$' '$1' packageFile}}}"
+      "groupName": "{{{replace '^deployments/[^/]+/([^/]+)/.*$' '$1' packageFile}}}",
+      "groupSlug": "{{{replace '^deployments/[^/]+/([^/]+)/.*$' '$1' packageFile}}}"
     },
     {
       "description": "a pr with several updates is titled after its group only (renovate drops the version), so list every image and version in the title; 'Update qbittorrent' hid the bump to 14.3.9 on 2026-11-14",
