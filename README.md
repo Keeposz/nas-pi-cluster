@@ -149,11 +149,11 @@ Commit + push, and the root Application picks it up on the next refresh.
 
 Renovate runs in **GitHub Actions** via [.github/workflows/renovate.yml](.github/workflows/renovate.yml): every morning at 08:00 Europe/Brussels, or on demand with **Run workflow** in the Actions tab. It scans `Keeposz/nas-pi-cluster` for:
 - Helm chart dependencies pinned in `Chart.yaml`
-- Container image tags in `deployments/**/templates/*.yaml` (skips `:latest`)
+- Container images in `deployments/**/templates/*.yaml` and `deployments/**/application.yaml` (skips `:latest`); Renovate also pins them to a digest, so a tag can't silently change
 - GitHub Actions in `.github/workflows/*.yml`
 - The K3s version in `host_vars/nas-pi/vars.yml` (one PR per minor, since Kubernetes can't skip minors). Merging only changes git: run `ansible-playbook site.yml` to upgrade the Pi.
 
-Config lives in [renovate.json](renovate.json). Each app gets one PR with all its chart and image bumps (major, minor and patch together, straight to the latest version), named after its folder in `deployments/`. GitHub Actions bumps share one PR. Nothing merges automatically and there are no PR limits. New releases wait 3 days before they get a PR, so broken releases are usually fixed or pulled by then; registries without release dates (ghcr.io, lscr.io) get no delay. Merge a PR → ArgoCD deploys.
+Config lives in [renovate.json](renovate.json). Each app gets one PR with all its chart and image bumps (major, minor and patch together, straight to the latest version), named after its folder in `deployments/`. GitHub Actions bumps share one PR. Nothing merges automatically and there are no PR limits. New releases wait 3 days before they get a PR, so broken or hijacked releases are usually fixed or pulled by then. Images from ghcr.io and lscr.io have no release dates, so `renovate.json` lists which ones to look up on Docker Hub. Add a new ghcr.io image to that list, or it never gets a PR. The seerr chart isn't on Docker Hub and gets no delay. Merge a PR → ArgoCD deploys.
 
 Each run writes a job summary with what was merged and which updates are still open. Open updates also appear in the **Dependency Dashboard** issue, where ticking a checkbox creates the PR on the next run.
 
