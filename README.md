@@ -150,7 +150,7 @@ Commit + push, and the root Application picks it up on the next refresh.
 
 Renovate runs in **GitHub Actions** via [.github/workflows/renovate.yml](.github/workflows/renovate.yml): every morning at 08:00 Europe/Brussels, or on demand with **Run workflow** in the Actions tab. It scans `Keeposz/nas-pi-cluster` for:
 - Helm chart dependencies pinned in `Chart.yaml`
-- Container images in `deployments/**/templates/*.yaml` and `deployments/**/application.yaml` (skips `:latest`); Renovate also pins them to a digest, so a tag can't silently change. Garmin is skipped too: its own build commits each new version here
+- Container images in `deployments/**/templates/*.yaml` and `deployments/**/application.yaml`; Renovate also pins them to a digest, so a tag can't silently change. Garmin and Recepten are skipped too: their own builds commit each new version here
 - GitHub Actions in `.github/workflows/*.yml`
 - The K3s and Tailscale versions in `host_vars/nas-pi/vars.yml` (K3s gets one PR per minor, since Kubernetes can't skip minors). Merging only changes git: run `ansible-playbook site.yml` to upgrade the Pi.
 
