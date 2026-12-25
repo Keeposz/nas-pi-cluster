@@ -30,6 +30,8 @@ spec:
               value: "garmin.home.keeposz.dev"
             - name: KEY_FILE
               value: "/key/api-key"
+            - name: PASSWORD_FILE
+              value: "/password/password"
           securityContext:
             runAsNonRoot: true
             readOnlyRootFilesystem: true
@@ -60,6 +62,9 @@ spec:
             - name: key
               mountPath: /key
               readOnly: true
+            - name: password
+              mountPath: /password
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -67,3 +72,6 @@ spec:
         - name: key
           secret:
             secretName: garmin-key
+        - name: password
+          secret:
+            secretName: garmin-password
