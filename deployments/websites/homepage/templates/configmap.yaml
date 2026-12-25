@@ -9,22 +9,21 @@ data:
     title: Homelab
     favicon: https://cdn.simpleicons.org/raspberrypi/c51a4a
     theme: dark
-    color: slate
+    color: zinc
     headerStyle: clean
     hideVersion: true
+    statusStyle: dot
+    disableCollapse: true
     layout:
       Media:
         style: row
-        columns: 2
-        header: false
-      Downloads:
-        style: row
-        columns: 1
-        header: false
-      Tools:
+        columns: 3
+      Automation:
         style: row
         columns: 4
-        header: false
+      Apps:
+        style: row
+        columns: 5
 
   services.yaml: |
     - Media:
@@ -37,6 +36,7 @@ data:
               type: plex
               url: http://plex-plex-media-server.media.svc.cluster.local:32400
               key: {{`{{HOMEPAGE_VAR_PLEX_TOKEN}}`}}
+              fields: ["streams", "movies", "tv"]
         - Seerr:
             href: https://seerr.home.keeposz.dev
             description: Request films & series
@@ -46,6 +46,18 @@ data:
               type: jellyseerr
               url: http://seerr-seerr-chart.media.svc.cluster.local
               key: {{`{{HOMEPAGE_VAR_SEERR_KEY}}`}}
+        - qBittorrent:
+            href: https://qbittorrent.home.keeposz.dev
+            description: Torrent client (via NordVPN)
+            icon: qbittorrent.svg
+            siteMonitor: https://qbittorrent.home.keeposz.dev
+            widget:
+              type: qbittorrent
+              url: http://qbittorrent.media.svc.cluster.local:8080
+              username: {{`{{HOMEPAGE_VAR_QBIT_USER}}`}}
+              password: {{`{{HOMEPAGE_VAR_QBIT_PASS}}`}}
+              fields: ["download", "upload", "seed"]
+    - Automation:
         - Radarr:
             href: https://radarr.home.keeposz.dev
             description: Movie manager
@@ -55,6 +67,7 @@ data:
               type: radarr
               url: http://radarr.media.svc.cluster.local:7878
               key: {{`{{HOMEPAGE_VAR_RADARR_KEY}}`}}
+              fields: ["wanted", "missing", "queued"]
         - Sonarr:
             href: https://sonarr.home.keeposz.dev
             description: TV series manager
@@ -82,64 +95,34 @@ data:
               type: prowlarr
               url: http://prowlarr.media.svc.cluster.local:9696
               key: {{`{{HOMEPAGE_VAR_PROWLARR_KEY}}`}}
-    - Downloads:
-        - qBittorrent:
-            href: https://qbittorrent.home.keeposz.dev
-            description: Torrent client (via NordVPN)
-            icon: qbittorrent.svg
-            siteMonitor: https://qbittorrent.home.keeposz.dev
-            widget:
-              type: qbittorrent
-              url: http://qbittorrent.media.svc.cluster.local:8080
-              username: {{`{{HOMEPAGE_VAR_QBIT_USER}}`}}
-              password: {{`{{HOMEPAGE_VAR_QBIT_PASS}}`}}
-    - Tools:
-        - Glances:
-            href: https://glances.home.keeposz.dev
-            description: Real-time system monitor
-            icon: glances.png
-            siteMonitor: https://glances.home.keeposz.dev
+              fields: ["numberOfGrabs", "numberOfQueries", "numberOfFailGrabs"]
+    - Apps:
+        - Garmin:
+            href: https://garmin.home.keeposz.dev
+            description: Health & training dashboard
+            icon: /icons/garmin.svg
+            siteMonitor: https://garmin.home.keeposz.dev
         - Recepten:
             href: https://recepten.home.keeposz.dev
             description: Recept app
             icon: mdi-silverware-fork-knife
             siteMonitor: https://recepten.home.keeposz.dev
-        - Garmin:
-            href: https://garmin.home.keeposz.dev
-            description: Health & training dashboard
-            icon: garmin-connect.png
-            siteMonitor: https://garmin.home.keeposz.dev
+        - Glances:
+            href: https://glances.home.keeposz.dev
+            description: Real-time system monitor
+            icon: glances.png
+            siteMonitor: https://glances.home.keeposz.dev
         - ArgoCD:
             href: https://argocd.home.keeposz.dev
             description: GitOps deployments
             icon: argo-cd.svg
             siteMonitor: https://argocd.home.keeposz.dev
+        - GitHub:
+            href: https://github.com/Keeposz
+            description: Code & deployments
+            icon: si-github-#ffffff
 
   widgets.yaml: |
-    - resources:
-        backend: kubernetes
-        expanded: true
-        cpu: true
-        memory: true
-    - kubernetes:
-        cluster:
-          show: true
-          cpu: true
-          memory: true
-          showLabel: true
-          label: "Cluster"
-        nodes:
-          show: true
-          cpu: true
-          memory: true
-          showLabel: true
-    - openmeteo:
-        label: Gent
-        latitude: 51.054
-        longitude: 3.717
-        timezone: Europe/Brussels
-        units: metric
-        cache: 5
     - glances:
         url: http://glances.glances:61208
         version: 5
@@ -147,25 +130,32 @@ data:
         mem: true
         cputemp: true
         uptime: true
-        disk: /
-        diskio: true
-        network: eth0
-        expanded: true
+        disk: /rootfs/export/NAS-PI
     - search:
         provider: duckduckgo
         target: _blank
+    - openmeteo:
+        label: Gent
+        latitude: 51.054
+        longitude: 3.717
+        timezone: Europe/Brussels
+        units: metric
+        cache: 5
     - datetime:
         text_size: xl
         format:
           timeStyle: short
-          dateStyle: short
+          dateStyle: medium
           hourCycle: h23
 
   bookmarks.yaml: |
-    - Developer:
-        - GitHub:
-            - abbr: GH
-              href: https://github.com/Keeposz
+    []
 
   kubernetes.yaml: |
     mode: cluster
+
+  custom.css: |
+{{ .Files.Get "files/custom.css" | indent 4 }}
+
+  garmin.svg: |
+{{ .Files.Get "files/garmin.svg" | indent 4 }}
