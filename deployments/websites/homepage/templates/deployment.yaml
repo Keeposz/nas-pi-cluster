@@ -30,7 +30,7 @@ spec:
           command:
             - sh
             - -c
-            - cp /config-src/*.yaml /app/config/
+            - cp /config-src/* /app/config/
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -88,6 +88,10 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /app/config
+            - name: config-src
+              mountPath: /app/public/icons/garmin.svg
+              subPath: garmin.svg
+              readOnly: true
       volumes:
         - name: config-src
           configMap:
