@@ -1,0 +1,33 @@
+---
+# qbittorrent has no iphone icon and its page is built into the binary. ios then
+# asks for /apple-touch-icon.png, so homepage answers that one path.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: qbittorrent-icon
+  namespace: homepage
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.middlewares: homepage-qbittorrent-icon@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: qbittorrent.home.keeposz.dev
+      http:
+        paths:
+          - path: /apple-touch-icon.png
+            pathType: Exact
+            backend:
+              service:
+                name: homepage
+                port:
+                  number: 80
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: qbittorrent-icon
+  namespace: homepage
+spec:
+  replacePath:
+    path: /icons/qbittorrent-touch.png

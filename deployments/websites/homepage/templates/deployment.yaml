@@ -93,6 +93,10 @@ spec:
               subPath: garmin.svg
               readOnly: true
             - name: config-src
+              mountPath: /app/public/icons/qbittorrent-touch.png
+              subPath: qbittorrent-touch.png
+              readOnly: true
+            - name: config-src
               mountPath: /app/public/fonts/oxanium.woff2
               subPath: oxanium.woff2
               readOnly: true
