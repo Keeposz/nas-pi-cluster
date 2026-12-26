@@ -1,0 +1,8 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: glances-icon
+  namespace: glances
+binaryData:
+  apple-touch-icon.png: {{ .Files.Get "files/apple-touch-icon.png" | b64enc }}
