@@ -26,6 +26,16 @@ spec:
               value: "Europe/Brussels"
             - name: GLANCES_OPT
               value: "-w -B 0.0.0.0 -t 5"
+          # glances has no iphone icon of its own, so point its page at ours
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - >-
+                    sed -i 's|</head>|<link rel="apple-touch-icon" href="static/apple-touch-icon.png" /></head>|'
+                    /app/glances/outputs/static/templates/index.html || true
           securityContext:
             privileged: true
           resources:
@@ -54,6 +64,10 @@ spec:
             - name: sys
               mountPath: /sys
               readOnly: true
+            - name: icon
+              mountPath: /app/glances/outputs/static/public/apple-touch-icon.png
+              subPath: apple-touch-icon.png
+              readOnly: true
       volumes:
         - name: rootfs
           hostPath:
@@ -61,3 +75,6 @@ spec:
         - name: sys
           hostPath:
             path: /sys
+        - name: icon
+          configMap:
+            name: glances-icon
