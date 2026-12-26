@@ -1,0 +1,46 @@
+#!/bin/bash
+# restores the newest backup to a temporary folder and shows that the data in it is readable
+set -euo pipefail
+set -a
+# shellcheck source=/dev/null
+source /etc/pi-backup.env
+set +a
+
+target=$(mktemp -d /var/tmp/pi-backup-restore.XXXXXX)
+trap 'rm -rf "$target"' EXIT
+restic restore latest --target "$target"
+
+failed=0
+check() { # name, value, minimum
+  if [[ "$2" -ge "$3" ]]; then echo "ok    $1: $2"; else echo "FAIL  $1: $2, expected at least $3"; failed=1; fi
+}
+count() { sqlite3 -readonly "$1" "select count(*) from $2"; }
+
+stage=$target/run/pi-backup
+# listed before anything is opened, because sqlite puts -wal and -shm files next to an open database
+mapfile -d '' dbs < <(find "$stage/db" -type f -print0)
+recepten=$(find "$stage/db" -name recepten.db)
+garmin=$(find "$stage/db" -name garmin.db)
+[[ -n "$recepten" && -n "$garmin" ]] || { echo "FAIL  recepten.db or garmin.db is not in the backup"; exit 1; }
+
+check "recipes" "$(count "$recepten" recipe)" 1
+check "food diary days" "$(count "$recepten" log_day)" 1
+check "recipe photos" "$(find "$target" -path '*_recepten-data/uploads/*' -type f -size +0 | wc -l)" 1
+check "garmin days" "$(count "$garmin" day)" 1
+check "sealed secrets keys" "$(grep -c '^    tls.key: .' "$stage/sealed-secrets-keys.yaml")" 1
+
+for db in "${dbs[@]}"; do
+  name=$(basename "$db")
+  if [[ "$name" == com.plexapp.* ]]; then
+    # only plex's own sqlite can do a full check of these
+    check "tables in $name" "$(count "$db" sqlite_master)" 1
+  elif [[ "$(sqlite3 -readonly "$db" 'pragma integrity_check')" == ok ]]; then
+    echo "ok    $name is intact"
+  else
+    echo "FAIL  $name is damaged"; failed=1
+  fi
+done
+
+echo "newest recipe: $(sqlite3 -readonly "$recepten" 'select title from recipe order by id desc limit 1')"
+echo "newest diary day: $(sqlite3 -readonly "$recepten" 'select date from log_day order by date desc limit 1')"
+exit "$failed"

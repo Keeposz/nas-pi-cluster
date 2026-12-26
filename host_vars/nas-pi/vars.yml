@@ -10,6 +10,12 @@ k3s_version: v1.37.4+k3s1
 tailscale_version: v1.106.6
 telegram_bot_token: "{{ lookup('env', 'TELEGRAM_BOT_TOKEN') }}"
 telegram_chat_id: "{{ lookup('env', 'TELEGRAM_CHAT_ID') }}"
+backup_credentials:
+  RESTIC_REPOSITORY: "{{ lookup('env', 'RESTIC_REPOSITORY') }}"
+  RESTIC_PASSWORD: "{{ lookup('env', 'RESTIC_PASSWORD') }}"
+  AWS_ACCESS_KEY_ID: "{{ lookup('env', 'AWS_ACCESS_KEY_ID') }}"
+  AWS_SECRET_ACCESS_KEY: "{{ lookup('env', 'AWS_SECRET_ACCESS_KEY') }}"
+  HEALTHCHECK_URL: "{{ lookup('env', 'HEALTHCHECK_URL') }}"
 media_path: "{{ nvme_mount }}/NAS-PI/PLEX"
 domain: keeposz.dev
 git_repo: git@github.com:Keeposz/nas-pi-cluster.git

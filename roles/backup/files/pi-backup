@@ -1,0 +1,63 @@
+#!/bin/bash
+# encrypted backup of all app data and keys to backblaze b2, run by pi-backup.timer
+set -euo pipefail
+
+ping_healthcheck() {
+  # the url is a secret, so it goes in through stdin and not in the process list
+  curl -sS --fail --retry 5 --retry-connrefused --max-time 30 -o /dev/null -K - \
+    <<<"url = \"$HEALTHCHECK_URL/$1\"" || true
+}
+# only the last line sets it to 0: when a reboot stops the script, $? can still be 0
+status=1
+trap 'ping_healthcheck "$status"' EXIT
+
+storage=$K3S_DATA_DIR/storage
+# systemd makes this folder in memory and removes it afterwards, so the keys never land on a disk
+stage=/run/pi-backup
+
+sources=("$stage" "$storage" "$NAS_BACKUPS_DIR" /home/jonas/naspi
+  /etc/openmediavault/config.xml /etc/rancher/k3s/config.yaml /etc/reboot-notify.env)
+# restic only warns about a missing path, and then the backup would look fine without it
+for path in "${sources[@]}"; do
+  [[ -e "$path" ]] || { echo "$path does not exist" >&2; exit 1; }
+done
+
+# a plain copy of a database in use can be broken, .backup is safe while the app runs
+while IFS= read -r -d '' db; do
+  copy=$stage/db/${db#"$storage"/}
+  mkdir -p "$(dirname "$copy")"
+  sqlite3 -readonly -cmd '.timeout 30000' "$db" ".backup '$copy'"
+  # the app has to be able to open it after a restore
+  chown --reference="$db" "$copy"
+  chmod --reference="$db" "$copy"
+  # leaves out the live file, its -wal and -shm, and the dated copies plex makes
+  echo "$db*" >>"$stage/live-databases"
+done < <(find "$storage" -type f \( -name '*.db' -o -name '*.db3' -o -name '*.sqlite' -o -name '*.sqlite3' \) ! -name logs.db -print0)
+[[ -s "$stage/live-databases" ]] || { echo "no databases found in $storage" >&2; exit 1; }
+
+# older keys are still needed for older secrets, so save them all
+k3s kubectl get secret -n sealed-secrets -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml >"$stage/sealed-secrets-keys.yaml"
+grep -q '^    tls.key: .' "$stage/sealed-secrets-keys.yaml"
+k3s kubectl get secret -n argocd -l argocd.argoproj.io/secret-type=repository -o yaml >"$stage/argocd-repo-secrets.yaml"
+grep -q '^    sshPrivateKey: .' "$stage/argocd-repo-secrets.yaml"
+
+restic cat config >/dev/null 2>&1 || restic init
+restic unlock
+restic backup --exclude-file "$stage/live-databases" --exclude "$storage/**/logs.db*" \
+  --iexclude "$storage/**/logs" --iexclude "$storage/**/cache" \
+  --exclude "$storage/*/MediaCover" --exclude "$storage/*/Backups" --exclude "$storage/*/backup" \
+  --exclude "$storage/**/Plex Media Server/Metadata" --exclude "$storage/**/Plex Media Server/Media" \
+  --exclude "$storage/**/Plex Media Server/Codecs" \
+  --exclude "$NAS_BACKUPS_DIR/obsidian_vault" \
+  "${sources[@]}"
+
+restic forget --group-by "" --keep-daily 7 --keep-monthly 12 --prune
+restic check --read-data-subset=10%
+
+size=$(restic stats --mode raw-data --json | jq .total_size)
+echo "backup done, $((size / 1000000)) MB stored"
+if ((size > 8000000000)); then
+  echo "more than 8 GB stored, the free plan stops at 10 GB" >&2
+  exit 1
+fi
+status=0

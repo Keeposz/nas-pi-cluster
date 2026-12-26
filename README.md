@@ -58,7 +58,7 @@ Edit [inventory.yml](inventory.yml) with your Pi's IP and SSH user, and [host_va
 ansible-playbook site.yml
 ```
 
-This installs K3s with btrfs subvolume for `/var/lib/rancher/k3s`, configures kubeconfig for the user, installs Tailscale, and sets up automatic updates. The first run needs the Telegram credentials, see [Updates on the Pi itself](#updates-on-the-pi-itself).
+This installs K3s with btrfs subvolume for `/var/lib/rancher/k3s`, configures kubeconfig for the user, installs Tailscale, and sets up automatic updates and the weekly backup. The first run needs the Telegram credentials, see [Updates on the Pi itself](#updates-on-the-pi-itself), and the backup credentials, see [Backup](#backup).
 
 ### 2. Copy kubeconfig locally
 
@@ -195,6 +195,74 @@ gh secret set RENOVATE_TOKEN --repo Keeposz/nas-pi-cluster
 
 The PAT expires; when Renovate runs start failing with 401, create a new one and set it again.
 
+## Backup
+
+Every Sunday at 06:00 [roles/backup](roles/backup) makes a backup with restic: all app data, the sealed secrets keys, the ArgoCD repo secret, `NAS-PI/backups` (without the old Obsidian copy), `~/naspi`, the OpenMediaVault and K3s config, and the Telegram credentials. Everything is encrypted on the Pi before it goes to Backblaze B2. Films, series, downloads, posters, logs, caches and the backups the apps make themselves are left out. A new app with a `local-path` volume is included automatically.
+
+Kept: the last 7 backups (one per day) and 12 monthly ones. [healthchecks.io](https://healthchecks.io) sends a message when a backup fails, when it does not run, or when more than 8 GB is stored (10 GB is free).
+
+The first run needs:
+
+1. A B2 bucket: private, object lock off, lifecycle **Keep only the last version of the file** (otherwise deleted backups keep using space).
+2. A B2 application key for only that bucket, with read and write access.
+3. A healthchecks.io check with a period of 1 week and a grace time of 6 hours.
+4. A `RESTIC_PASSWORD` of only letters and digits. Without it nobody can read the backup.
+
+Keep all five values in a password manager, the Pi can be gone when you need them. `RESTIC_REPOSITORY` looks like `s3:https://<bucket endpoint>/<bucket name>`. On the Pi they are in `/etc/pi-backup.env`; to change one, export all five again.
+
+```zsh
+read -r "RESTIC_REPOSITORY?full repository address, with s3:https:// in front: " && export RESTIC_REPOSITORY
+read -rs "RESTIC_PASSWORD?restic password: " && export RESTIC_PASSWORD
+read -r "AWS_ACCESS_KEY_ID?b2 keyID: " && export AWS_ACCESS_KEY_ID
+read -rs "AWS_SECRET_ACCESS_KEY?b2 applicationKey: " && export AWS_SECRET_ACCESS_KEY
+read -rs "HEALTHCHECK_URL?healthchecks ping url: " && export HEALTHCHECK_URL
+ansible-playbook site.yml -K
+```
+
+On the Pi, `sudo systemctl start pi-backup` runs a backup now. `sudo pi-backup-restore-test` restores the newest backup to a temporary folder and checks that it is readable.
+
+### Restore on a new Pi
+
+1. Install OpenMediaVault and mount the data disk. A new disk has a new id: replace the old `dev-disk-by-uuid-...` in `host_vars/nas-pi/vars.yml` and in all of `deployments/`, and push that to `main`. Run the playbook with the same five values and the [Telegram credentials](#updates-on-the-pi-itself), then `sudo systemctl stop pi-backup.timer` on the Pi.
+2. On the Pi, open a root shell with `sudo -i` and restore the last backup from before the crash:
+
+```bash
+set -a; source /etc/pi-backup.env; set +a
+data=$(echo /srv/dev-disk-by-uuid-*)
+restic snapshots
+restic restore <snapshot> --target "$data/restore"
+```
+
+3. Do steps 2 and 3 of the [initial setup](#initial-setup), then put the keys back before the Sealed Secrets controller starts. Without them it can't read the secrets in this repo:
+
+```bash
+k3s kubectl create namespace sealed-secrets
+k3s kubectl create -f "$data/restore/run/pi-backup/sealed-secrets-keys.yaml" -f "$data/restore/run/pi-backup/argocd-repo-secrets.yaml"
+```
+
+4. Do steps 4 and 5 of the initial setup and wait until all apps run, still without data.
+5. Stop all pods and copy the data back, in the same root shell. The id in the folder names of the volumes is new, the rest is the same:
+
+```bash
+data=$(echo /srv/dev-disk-by-uuid-*)
+k3s-killall.sh
+mkdir -p "$data/NAS-PI/backups" /home/jonas/naspi
+rsync -a "$data"/restore/srv/*/NAS-PI/backups/ "$data/NAS-PI/backups/"
+rsync -a "$data/restore/home/jonas/naspi/" /home/jonas/naspi/
+cp -p "$data/restore/etc/rancher/k3s/config.yaml" /etc/rancher/k3s/
+for old in "$data"/restore/srv/*/k3s-data/storage/pvc-*; do
+  volume=${old##*/}
+  new=$(echo "$data"/k3s-data/storage/pvc-*_"${volume#pvc-*_}")
+  [[ -d "$new" ]] || { echo "SKIPPED, no new volume for $volume"; continue; }
+  rsync -a --delete "$old/" "$new/"
+  dbs=$data/restore/run/pi-backup/db/$volume
+  [[ ! -d "$dbs" ]] || (cd "$dbs" && find . -type f -exec cp -p {} "$new/{}" \;)
+done
+systemctl start k3s pi-backup.timer
+```
+
+6. Check the apps. The old OpenMediaVault config in `$data/restore/etc/openmediavault` is only for reference, set the shares again by hand. Then remove `$data/restore`.
+
 ## Repository layout
 
 ```
@@ -206,7 +274,8 @@ The PAT expires; when Renovate runs start failing with 401, create a new one and
 ├── roles/
 │   ├── k3s/                  # K3s installation
 │   ├── tailscale/            # Tailscale installation
-│   └── updates/              # Automatic apt updates + reboot message
+│   ├── updates/              # Automatic apt updates + reboot message
+│   └── backup/               # Weekly encrypted backup to Backblaze B2
 ├── deployments/              # All ArgoCD-managed apps
 │   └── application.yaml      # Root app-of-apps
 ├── renovate.json             # Renovate config

@@ -1,0 +1,17 @@
+[Unit]
+Description=Encrypted backup of app data and keys to backblaze b2
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/pi-backup.env
+Environment=K3S_DATA_DIR={{ k3s_data_dir }}
+Environment=NAS_BACKUPS_DIR={{ nvme_mount }}/NAS-PI/backups
+Environment=RESTIC_CACHE_DIR=/var/cache/pi-backup
+RuntimeDirectory=pi-backup
+RuntimeDirectoryMode=0700
+CacheDirectory=pi-backup
+UMask=0077
+Nice=10
+ExecStart=/usr/local/bin/pi-backup
