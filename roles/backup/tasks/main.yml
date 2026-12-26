@@ -1,0 +1,61 @@
+---
+- name: Install restic, sqlite3 and jq
+  apt:
+    name: [restic, sqlite3, jq]
+
+- name: Check for the backup credentials on the pi
+  stat:
+    path: /etc/pi-backup.env
+  register: backup_env
+
+- name: Require the backup credentials on the first run
+  assert:
+    that: backup_env.stat.exists or '' not in backup_credentials.values()
+    fail_msg: "export {{ backup_credentials.keys() | join(', ') }} before running the playbook"
+
+# without s3: restic makes the backup on the pi itself
+- name: Require a B2 address as repository
+  assert:
+    that: backup_credentials.RESTIC_REPOSITORY is match('^(s3:https://.+)?$')
+    fail_msg: RESTIC_REPOSITORY has to start with s3:https://
+
+# systemd and bash read other characters differently, and then the saved password can't open the backup
+- name: Require a restic password with only letters and digits
+  assert:
+    that: backup_credentials.RESTIC_PASSWORD is match('^[A-Za-z0-9]*$')
+    fail_msg: use only letters and digits in RESTIC_PASSWORD
+
+- name: Write the backup credentials
+  copy:
+    content: |
+      {% for name, value in backup_credentials.items() %}
+      {{ name }}={{ value }}
+      {% endfor %}
+    dest: /etc/pi-backup.env
+    mode: '0600'
+  when: "'' not in backup_credentials.values()"
+  no_log: true
+
+- name: Install the backup scripts and timer
+  copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { src: pi-backup, dest: /usr/local/bin/pi-backup, mode: '0755' }
+    - { src: pi-backup-restore-test, dest: /usr/local/bin/pi-backup-restore-test, mode: '0755' }
+    - { src: pi-backup.timer, dest: /etc/systemd/system/pi-backup.timer, mode: '0644' }
+
+- name: Install the backup service
+  template:
+    src: pi-backup.service
+    dest: /etc/systemd/system/pi-backup.service
+    mode: '0644'
+
+- name: Start the weekly backup timer
+  systemd:
+    name: pi-backup.timer
+    daemon_reload: true
+    enabled: true
+    state: started
+  when: not ansible_check_mode
