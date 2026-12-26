@@ -24,6 +24,9 @@ data:
       Apps:
         style: row
         columns: 5
+      Backups:
+        style: row
+        columns: 2
 
   services.yaml: |
     - Media:
@@ -121,6 +124,15 @@ data:
             href: https://github.com/Keeposz
             description: Code & deployments
             icon: si-github-#ffffff
+    - Backups:
+        - Backblaze:
+            href: https://secure.backblaze.com/b2_buckets.htm
+            description: Backup storage
+            icon: backblaze.svg
+        - Healthchecks:
+            href: https://healthchecks.io
+            description: Backup alerts
+            icon: healthchecks.svg
 
   widgets.yaml: |
     - glances:
