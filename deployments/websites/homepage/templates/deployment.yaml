@@ -97,6 +97,10 @@ spec:
               subPath: qbittorrent-touch.png
               readOnly: true
             - name: config-src
+              mountPath: /app/public/icons/homepage-touch.png
+              subPath: homepage-touch.png
+              readOnly: true
+            - name: config-src
               mountPath: /app/public/fonts/oxanium.woff2
               subPath: oxanium.woff2
               readOnly: true
