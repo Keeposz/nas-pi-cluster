@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: recepten
-          image: ghcr.io/keeposz/recepten:sha-a21c582
+          image: ghcr.io/keeposz/recepten:sha-72f7a15
           ports:
             - containerPort: 3000
               name: http
