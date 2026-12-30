@@ -16,6 +16,8 @@ spec:
       labels:
         app: recepten
     spec:
+      imagePullSecrets:
+        - name: ghcr-pull
       containers:
         - name: recepten
           image: ghcr.io/keeposz/recepten:sha-e2e6d65
