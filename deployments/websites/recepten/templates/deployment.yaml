@@ -20,7 +20,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: recepten
-          image: ghcr.io/keeposz/recepten:sha-439e3b4
+          image: ghcr.io/keeposz/recepten:sha-a28d33c
           ports:
             - containerPort: 3000
               name: http
