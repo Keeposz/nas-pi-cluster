@@ -31,6 +31,10 @@ spec:
               value: "/data/recepten.db"
             - name: UPLOAD_DIR
               value: "/data/uploads"
+            - name: PEOPLE
+              value: "jonas,mieke"
+            - name: PASSWORDS_FOLDER
+              value: "/passwords"
           resources:
             requests:
               memory: "256Mi"   # was 96, observed ~222Mi (was way under-requested, eviction risk)
@@ -53,7 +57,13 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: passwords
+              mountPath: /passwords
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: recepten-data
+        - name: passwords
+          secret:
+            secretName: recepten-passwords
